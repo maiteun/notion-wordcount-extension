@@ -11,10 +11,23 @@ function getCount(text) {
 }
 
 function countAll() {
-  const blocks = document.querySelectorAll('.notranslate');
+  const selectors = [
+    '.notranslate',
+    '[data-block-id]',
+    '.notion-page-content [contenteditable]',
+    '[contenteditable="true"]'
+  ];
+  
   let text = '';
-  blocks.forEach(el => text += el.innerText || '');
-  const { withSpace, noSpace } = getCount(text);
+  for (const sel of selectors) {
+    const blocks = document.querySelectorAll(sel);
+    if (blocks.length > 0) {
+      blocks.forEach(el => text += (el.innerText || '') + '\n');
+      break;
+    }
+  }
+  
+  const { withSpace, noSpace } = getCount(text.trim());
   widget.innerHTML = `✏️ 전체<br>공백제외: ${noSpace.toLocaleString()}자<br>공백포함: ${withSpace.toLocaleString()}자`;
 }
 
@@ -28,13 +41,11 @@ function checkSelection() {
   }
 }
 
-// mouseup 대신 selectionchange로 감지 (Notion 호환)
 document.addEventListener('selectionchange', () => {
   clearTimeout(window._notionWCTimer);
   window._notionWCTimer = setTimeout(checkSelection, 200);
 });
 
-// 초기 실행
 setInterval(() => {
   if (!window.getSelection().toString()) countAll();
 }, 1000);
